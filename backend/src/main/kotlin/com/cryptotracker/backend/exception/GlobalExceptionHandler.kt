@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.context.MessageSource
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
@@ -18,9 +19,8 @@ class GlobalExceptionHandler(private val messageSource: MessageSource) {
     @ExceptionHandler(UserNotFoundException::class)
     fun handleUserNotFound() = createErrorResponseEntity("user_not_found", HttpStatus.NOT_FOUND)
 
-    @ExceptionHandler(MethodArgumentTypeMismatchException::class)
-    fun handleArgumentTypeMismatch() = createErrorResponseEntity("bad_request", HttpStatus.BAD_REQUEST)
-
+    @ExceptionHandler(MethodArgumentTypeMismatchException::class, MethodArgumentNotValidException::class)
+    fun handleBadRequest() = createErrorResponseEntity("bad_request", HttpStatus.BAD_REQUEST)
 
     @ExceptionHandler(Exception::class)
     fun handleUnexpectedException(ex: Exception): ResponseEntity<ApiErrorResponse> {
