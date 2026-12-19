@@ -22,6 +22,9 @@ class GlobalExceptionHandler(private val messageSource: MessageSource) {
     @ExceptionHandler(MethodArgumentTypeMismatchException::class, MethodArgumentNotValidException::class)
     fun handleBadRequest() = createErrorResponseEntity("bad_request", HttpStatus.BAD_REQUEST)
 
+    @ExceptionHandler(EmailAlreadyExistsException::class)
+    fun handleEmailAlreadyExists() = createErrorResponseEntity("conflict", HttpStatus.CONFLICT)
+
     @ExceptionHandler(Exception::class)
     fun handleUnexpectedException(ex: Exception): ResponseEntity<ApiErrorResponse> {
 
