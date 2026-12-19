@@ -2,7 +2,9 @@ package com.cryptotracker.backend
 
 import com.cryptotracker.backend.config.SecurityConfig
 import com.cryptotracker.backend.controller.AuthController
+import com.cryptotracker.backend.exception.EmailAlreadyExistsException
 import com.cryptotracker.backend.service.UserService
+import org.mockito.Mockito
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.context.annotation.Import
@@ -27,17 +29,20 @@ class AuthControllerTest {
     @Test
     fun `гость может отправить запрос регистрации без CSRF-токена`() {
 
+        val rawPassword = "1234qwerty12345"
+        val email = "bulka@mail.ru"
+
         mockMvc.post("/api/auth/register") {
             contentType = MediaType.APPLICATION_JSON
-            content = """{"email":"bulka@mail.ru", "password":"1234qwerty12345"}"""
+            content = """{"email":"$email", "password":"$rawPassword"}"""
         }.andExpect {
             status { isCreated() }
             content { string("") }
         }
 
         verify(userService).registerUser(
-            newEmail = "bulka@mail.ru",
-            newPassword = "1234qwerty12345"
+            newEmail = email,
+            newPassword = rawPassword
         )
     }
 
@@ -169,5 +174,24 @@ class AuthControllerTest {
         }
 
         verify(userService).registerUser(newEmail = longEmail, newPassword = "1234qwerty12345")
+    }
+
+    @Test
+    fun `регистрация возвращает 409 при занятом email`() {
+
+        val rawPassword = "1234qwerty12345"
+        val email = "bulka@mail.ru"
+
+        Mockito.doAnswer { throw EmailAlreadyExistsException()}
+            .`when`(userService)
+            .registerUser(email, rawPassword)
+
+        mockMvc.post("/api/auth/register") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email":"$email", "password":"$rawPassword"}"""
+        }.andExpect {
+            status { isConflict() }
+            jsonPath("$.message") { value("Пользователь с таким email уже существует")}
+        }
     }
 }
