@@ -2,6 +2,7 @@ package com.cryptotracker.backend.controller
 
 import com.cryptotracker.backend.dto.UserResponse
 import com.cryptotracker.backend.exception.UserNotFoundException
+import com.cryptotracker.backend.mapper.toUserResponse
 import com.cryptotracker.backend.service.UserService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -17,10 +18,8 @@ class UserController(
     fun getUser(@PathVariable id: Long): ResponseEntity<UserResponse> {
         val user = userService.findUser(id) ?: throw UserNotFoundException()
 
-        val userId = user.id ?: throw IllegalStateException()
-
         return ResponseEntity(
-            UserResponse(id = userId, email = user.email),
+            user.toUserResponse(),
             HttpStatus.OK
         )
     }
